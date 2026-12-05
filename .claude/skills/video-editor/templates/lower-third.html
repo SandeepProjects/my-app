@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- Transparent name tag to overlay on footage. 1080x1920, 5s.
+     Render: node scripts/render_html.js templates/lower-third.html name.webm --transparent
+     Overlay: ffmpeg -i video.mp4 -c:v libvpx-vp9 -i name.webm -filter_complex "[0][1]overlay=0:0:enable='between(t,1,6)'" ... -->
+<html><head><meta charset="utf-8"><meta name="duration" content="5">
+<style>
+  :root { --accent:#ff6b3d; --card:rgba(14,15,19,.82); --ink:#fff; }
+  * { margin:0; box-sizing:border-box; }
+  html,body { width:1080px; height:1920px; background:transparent; overflow:hidden; font-family:"Inter",sans-serif; }
+  .tag { position:absolute; left:70px; bottom:560px; display:flex; align-items:stretch;
+         animation: life 5s linear both; }
+  .stripe { width:14px; background:var(--accent); border-radius:6px;
+            transform-origin:bottom; animation: grow .45s cubic-bezier(.16,1,.3,1) .1s both; }
+  .card { margin-left:16px; background:var(--card); border-radius:22px; padding:26px 40px; color:var(--ink);
+          clip-path: inset(0 100% 0 0 round 22px); animation: wipe .7s cubic-bezier(.16,1,.3,1) .3s both; }
+  .name { font-size:64px; font-weight:800; letter-spacing:-.02em; }
+  .role { font-size:36px; font-weight:500; opacity:.75; margin-top:6px; }
+  @keyframes grow { from { transform:scaleY(0) } to { transform:none } }
+  @keyframes wipe { to { clip-path: inset(0 0 0 0 round 22px) } }
+  @keyframes life { 0%,88% { opacity:1; transform:none } 100% { opacity:0; transform:translateX(-40px) } }
+</style></head>
+<body>
+  <div class="tag"><div class="stripe"></div>
+    <div class="card"><div class="name">Your Name</div><div class="role">Builds apps with AI</div></div>
+  </div>
+</body></html>

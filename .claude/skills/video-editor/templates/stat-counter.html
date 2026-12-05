@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<!-- Animated number + growth line (like "597K views" cards). Shows the window.renderFrame(t) hook
+     for JS-driven animation. 1080x1920, 4s.
+     Render: node scripts/render_html.js templates/stat-counter.html stat.mp4 -->
+<html><head><meta charset="utf-8"><meta name="duration" content="4">
+<style>
+  * { margin:0; box-sizing:border-box; }
+  html,body { width:1080px; height:1920px; overflow:hidden; background:#0b0c10; color:#fff;
+              font-family:"Inter Display","Inter",sans-serif; }
+  .card { position:absolute; left:90px; right:90px; top:640px; height:640px; border-radius:48px;
+          background:linear-gradient(160deg,#1b1d24,#121318); border:2px solid #2a2d36; overflow:hidden;
+          animation: in .7s cubic-bezier(.16,1,.3,1) both; }
+  .label { position:absolute; left:60px; top:60px; font:600 34px "DejaVu Sans Mono",monospace;
+           letter-spacing:.12em; opacity:.6; }
+  #num { position:absolute; left:56px; top:120px; font-size:200px; font-weight:900; letter-spacing:-.04em;
+         font-variant-numeric: tabular-nums; }
+  svg { position:absolute; left:0; bottom:0; width:100%; height:320px; }
+  @keyframes in { from { transform:translateY(120px) scale(.94); opacity:0 } to { transform:none; opacity:1 } }
+</style></head>
+<body>
+  <div class="card">
+    <div class="label">REEL VIEWS · 7 DAYS</div>
+    <div id="num">0</div>
+    <svg viewBox="0 0 900 320" preserveAspectRatio="none">
+      <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#b6ff3b" stop-opacity=".35"/><stop offset="1" stop-color="#b6ff3b" stop-opacity="0"/></linearGradient></defs>
+      <path id="area" fill="url(#g)"/><path id="line" fill="none" stroke="#b6ff3b" stroke-width="8" stroke-linecap="round"/>
+      <circle id="dot" r="16" fill="#b6ff3b"/>
+    </svg>
+  </div>
+<script>
+  const TARGET = 597000;                       // <- edit
+  const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? Math.round(n/1e3)+'K' : Math.round(n)+'';
+  const ease = x => 1 - Math.pow(1 - Math.min(Math.max(x,0),1), 4);
+  const curve = x => 300 - 270 * Math.pow(x, 2.2);   // exponential-looking growth
+  window.renderFrame = (t) => {
+    const p = ease((t - 0.4) / 2.4);
+    document.getElementById('num').textContent = fmt(TARGET * p);
+    const pts = []; const n = 60;
+    for (let i = 0; i <= n * p; i++) { const x = i / n; pts.push([x * 870, curve(x) + 10]); }
+    if (pts.length < 2) pts.push([0, 300], [1, 300]);
+    const d = 'M' + pts.map(q => q.join(',')).join(' L');
+    document.getElementById('line').setAttribute('d', d);
+    const last = pts[pts.length - 1];
+    document.getElementById('area').setAttribute('d', d + ` L${last[0]},320 L0,320 Z`);
+    const dot = document.getElementById('dot'); dot.setAttribute('cx', last[0]); dot.setAttribute('cy', last[1]);
+  };
+  window.renderFrame(0);
+</script>
+</body></html>
