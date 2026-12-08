@@ -63,6 +63,33 @@ bottom ~400px and top ~250px where Instagram UI sits); ease-out curves like
 `cubic-bezier(.16,1,.3,1)` for entrances; stagger items by 80-120ms; every element enters,
 holds, then exits; never use the default `ease`/linear for motion.
 
+### Pro edit, not a slideshow (default for promo / portfolio / launch videos)
+A slideshow is: still layouts, elements fade in then sit, the same cut every time, no depth,
+nothing *used*. Do this instead:
+- **One continuous camera.** Put every section on a single page as panels in a 3D world
+  (`perspective` on a container, `transform-style: preserve-3d`), and drive a keyframed camera
+  in `renderFrame(t)`: `translateZ(P-d) rotateZ(rz) rotateX(rx) rotateY(ry) translate3d(-x,-y,-z)`.
+  Never let the camera stop: slow push-in / 3-6° orbit during holds.
+- **Speed-ramped moves:** transitions use strong ease-in-out (quintic) so the middle is fast and
+  arrivals are soft; add a few degrees of roll mid-move (`sin(πu)`); big reveals use expo-out.
+- **Transitions that mean something:** zoom *through* a screen into the next shot (cut hidden at
+  peak speed), whip pans, pull back to reveal everything, swoop into the CTA. Vary them.
+- **Real UI in motion:** full-page screenshots (`page.screenshot({fullPage:true})`, scroll the
+  page first so lazy images load) inside browser/phone frames, scrolled with easing; a cursor
+  that moves on an arc and *clicks* real buttons (press-scale + ripple + click sound).
+- **Kinetic type synced to the voice:** get word times with `transcribe.py` on each VO line,
+  then reveal each word at its spoken time (mask-rise), punch-scale the key words, type URLs.
+- **Depth:** foreground cards in front of screens (translateZ), parallax particles, a background
+  grid that moves slower than the world, vignette, subtle grain (`noise=alls=5:allf=t+u`).
+- **Motion blur:** `--motion-blur 4` (define `window.needsBlur(t)` from camera speed so still
+  frames render once). Split long renders: `--from/--to` in 4 parallel processes, join with concat.
+- **Cut on the beat:** pick a BPM (e.g. 110), snap section starts to beat multiples, start drums
+  where the energy starts, drop them for one breath before the big reveal.
+- **Sound design per event:** whoosh shaped to each camera move (filtered noise, envelope at peak
+  speed), thump on the zoom-through cut, clicks, typing ticks, soft pops on chips, riser + impact
+  into the CTA, music ducked ~10 dB under the voice, loudness -14 LUFS.
+- **Check frames mid-move**, not only at rest (probe ~16 times across the timeline).
+
 ## 3. FFmpeg recipes (copy-paste)
 ```bash
 # Trim (re-encode for exact cuts)
