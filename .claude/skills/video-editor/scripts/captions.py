@@ -53,7 +53,7 @@ def chunk_words(words, n, max_gap=0.6):
     chunks, cur = [], []
     for w in words:
         if cur and (len(cur) >= n or w["start"] - cur[-1]["end"] > max_gap
-                    or cur[-1]["word"][-1:] in ".?!"):
+                    or cur[-1]["word"][-1:] in ".?!,"):
             chunks.append(cur)
             cur = []
         cur.append(w)
@@ -105,11 +105,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     hl = ass_color(a.highlight)
     base = ass_color(a.color)
     lines = []
-    for chunk in chunk_words(words, a.words):
+    chunks = chunk_words(words, a.words)
+    for ci, chunk in enumerate(chunks):
         texts = [clean(w["word"]).upper() if a.upper else clean(w["word"]) for w in chunk]
+        next_start = chunks[ci + 1][0]["start"] if ci + 1 < len(chunks) else float("inf")
         for i, w in enumerate(chunk):
             start = w["start"] if i else chunk[0]["start"]
-            end = chunk[i + 1]["start"] if i + 1 < len(chunk) else w["end"] + 0.15
+            end = chunk[i + 1]["start"] if i + 1 < len(chunk) else min(w["end"] + 0.15, next_start)
+            if end <= start:
+                continue
             parts = []
             for j, t in enumerate(texts):
                 if j == i:

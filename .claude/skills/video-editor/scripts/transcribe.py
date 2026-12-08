@@ -37,9 +37,16 @@ def main():
         sys.exit("faster-whisper missing: pip install faster-whisper")
 
     prefix = a.out or os.path.splitext(a.input)[0]
+    # Decode with ffmpeg ourselves (16 kHz mono float) - avoids PyAV version breakage.
+    import numpy as np
+    import subprocess
+    pcm = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", a.input,
+                          "-vn", "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    audio = np.frombuffer(pcm, dtype=np.float32)
     model = WhisperModel(a.model, device="auto", compute_type="int8")
     segments, info = model.transcribe(
-        a.input,
+        audio,
         word_timestamps=True,
         language=a.lang,
         task="translate" if a.translate else "transcribe",
